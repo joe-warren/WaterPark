@@ -10,7 +10,7 @@ import GHC.Driver.Config.Diagnostic
 import GHC.Driver.Errors
 import GHC.Driver.Errors.Types
 import GHC.Driver.Monad
-import GHC.Plugins
+import GHC.Plugins hiding (exprType)
 import GHC.Runtime.Interpreter
 import GHC.Utils.Exception
 
@@ -21,10 +21,19 @@ import qualified Data.Text as T
 import qualified Data.Text.IO as T
 import System.IO.Temp (withSystemTempFile)
 import System.IO (hFlush, hClose)
-renderName = T.pack . renderWithContext defaultSDocContext . ppr 
+renderName = renderWithContext defaultSDocContext . ppr 
+
+renderType = renderWithContext defaultSDocContext . ppr 
 
 inModule :: ModuleName -> Name -> Bool
 inModule modName n = (moduleName <$> nameModule_maybe n) == Just modName
+
+filterType :: GhcMonad m => String -> Name -> m [Name]
+filterType expTy n = do
+  ty <- exprType TM_Default (renderName n) 
+  if renderType ty == expTy
+    then return [n]
+    else return mempty
 
 listModuleNames :: Text -> IO [Text]
 listModuleNames fileContents = withSystemTempFile "module.hs" $ \filepath h -> do
@@ -49,4 +58,6 @@ listModuleNames fileContents = withSystemTempFile "module.hs" $ \filepath h -> d
         let modName = mkModuleName "Main"
         setContext [IIModule $ modName]
         names <- getNamesInScope
-        return (renderName <$> filter (inModule modName) names)
+        let namesInModule = filter (inModule modName) names
+        validSolids <- concat <$> traverse (filterType "Solid") namesInModule
+        return (T.pack . renderName <$> validSolids)

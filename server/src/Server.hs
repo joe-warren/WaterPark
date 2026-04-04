@@ -4,8 +4,8 @@ module Server
 
 import qualified Eval
 import Data.Text (Text)
-import Data.Text as T
-import Data.Text.IO as T
+import qualified Data.Text as T
+import qualified Data.Text.IO as T
 import Control.Monad (void)
 import Servant.API
 import Servant.Server
@@ -25,4 +25,6 @@ type API = NamesAPI
 server = names
 
 runServer :: IO ()
-runServer = run 8080 $ serve (Proxy :: Proxy API) server
+runServer = do
+    putStrLn "Running"
+    run 8080 $ serve (Proxy :: Proxy API) server
