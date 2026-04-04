@@ -18,13 +18,19 @@ import Unsafe.Coerce (unsafeCoerce)
 import GHC.Paths (libdir)
 import Data.Text (Text)
 import qualified Data.Text as T
+import qualified Data.Text.IO as T
+import System.IO.Temp (withSystemTempFile)
+import System.IO (hFlush, hClose)
 renderName = T.pack . renderWithContext defaultSDocContext . ppr 
 
 inModule :: ModuleName -> Name -> Bool
 inModule modName n = (moduleName <$> nameModule_maybe n) == Just modName
 
-listModuleNames :: FilePath -> IO [Text]
-listModuleNames filepath = do
+listModuleNames :: Text -> IO [Text]
+listModuleNames fileContents = withSystemTempFile "module.hs" $ \filepath h -> do
+  T.putStrLn fileContents
+  T.hPutStr h fileContents
+  hClose h
   defaultErrorHandler defaultFatalMessager defaultFlushOut $ do
     runGhc (Just libdir) $ do
         dflags <- getSessionDynFlags

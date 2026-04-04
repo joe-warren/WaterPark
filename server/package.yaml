@@ -26,8 +26,12 @@ dependencies:
 - ghc
 - ghc-paths
 - servant
+- servant-server
+- wai
+- warp
 - text
 - containers
+- temporary
 
 ghc-options:
 - -Wall
@@ -39,6 +43,17 @@ ghc-options:
 - -Wmissing-home-modules
 - -Wpartial-fields
 - -Wredundant-constraints
+
+default-extensions:
+- DataKinds
+- DeriveGeneric
+- FlexibleInstances
+- GeneralizedNewtypeDeriving
+- MultiParamTypeClasses
+- OverloadedStrings
+- RankNTypes
+- ScopedTypeVariables 
+- TypeOperators
 
 library:
   source-dirs: src

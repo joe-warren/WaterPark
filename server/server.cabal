@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.37.0.
+-- This file has been generated from package.yaml by hpack version 0.38.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -26,13 +26,23 @@ source-repository head
 library
   exposed-modules:
       Eval
-      Lib
+      Server
   other-modules:
       Paths_server
   autogen-modules:
       Paths_server
   hs-source-dirs:
       src
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      FlexibleInstances
+      GeneralizedNewtypeDeriving
+      MultiParamTypeClasses
+      OverloadedStrings
+      RankNTypes
+      ScopedTypeVariables
+      TypeOperators
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
       base >=4.7 && <5
@@ -41,7 +51,11 @@ library
     , ghc-paths
     , opencascade-hs
     , servant
+    , servant-server
+    , temporary
     , text
+    , wai
+    , warp
     , waterfall-cad
   default-language: Haskell2010
 
@@ -53,6 +67,16 @@ executable server-exe
       Paths_server
   hs-source-dirs:
       app
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      FlexibleInstances
+      GeneralizedNewtypeDeriving
+      MultiParamTypeClasses
+      OverloadedStrings
+      RankNTypes
+      ScopedTypeVariables
+      TypeOperators
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
@@ -61,8 +85,12 @@ executable server-exe
     , ghc-paths
     , opencascade-hs
     , servant
+    , servant-server
     , server
+    , temporary
     , text
+    , wai
+    , warp
     , waterfall-cad
   default-language: Haskell2010
 
@@ -75,6 +103,16 @@ test-suite server-test
       Paths_server
   hs-source-dirs:
       test
+  default-extensions:
+      DataKinds
+      DeriveGeneric
+      FlexibleInstances
+      GeneralizedNewtypeDeriving
+      MultiParamTypeClasses
+      OverloadedStrings
+      RankNTypes
+      ScopedTypeVariables
+      TypeOperators
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       base >=4.7 && <5
@@ -83,7 +121,11 @@ test-suite server-test
     , ghc-paths
     , opencascade-hs
     , servant
+    , servant-server
     , server
+    , temporary
     , text
+    , wai
+    , warp
     , waterfall-cad
   default-language: Haskell2010

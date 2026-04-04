@@ -4,6 +4,9 @@ import Waterfall.Booleans ( union, intersection, difference )
 import Linear (V3 (..), (^*), unit, _x, _y )
 import Data.Function ((&))
 
+number :: Double
+number = 5
+
 sphere, cube, cylinder, cylinderA, cylinderB :: Solids.Solid
 sphere = Solids.unitSphere
 
