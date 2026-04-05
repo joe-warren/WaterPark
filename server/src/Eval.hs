@@ -1,5 +1,7 @@
 module Eval 
 ( listModuleNames
+, genGLB
+, genSTL
 ) where
 
 import Data.Text (Text)
@@ -19,8 +21,10 @@ import GHC.Paths (libdir)
 import Data.Text (Text)
 import qualified Data.Text as T
 import qualified Data.Text.IO as T
-import System.IO.Temp (withSystemTempFile)
+import System.IO.Temp (withSystemTempFile, emptySystemTempFile)
 import System.IO (hFlush, hClose)
+import qualified Data.ByteString as BS
+import qualified Waterfall as W
 renderName = renderWithContext defaultSDocContext . ppr 
 
 renderType = renderWithContext defaultSDocContext . ppr 
@@ -35,8 +39,12 @@ filterType expTy n = do
     then return [n]
     else return mempty
 
-listModuleNames :: Text -> IO [Text]
-listModuleNames fileContents = withSystemTempFile "module.hs" $ \filepath h -> do
+
+modName :: ModuleName
+modName = mkModuleName "Main"
+
+withinGhcContext :: Text -> Ghc a -> IO a
+withinGhcContext fileContents action = withSystemTempFile "module.hs" $ \filepath h -> do
   T.putStrLn fileContents
   T.hPutStr h fileContents
   hClose h
@@ -55,9 +63,26 @@ listModuleNames fileContents = withSystemTempFile "module.hs" $ \filepath h -> d
         setTargets =<< sequence [guessTarget filepath Nothing Nothing]
         load LoadAllTargets
         -- Bringing the module into the context
-        let modName = mkModuleName "Main"
         setContext [IIModule $ modName]
+        action
+
+listModuleNames :: Text -> IO [Text]
+listModuleNames fileContents = withinGhcContext fileContents $ do
         names <- getNamesInScope
         let namesInModule = filter (inModule modName) names
         validSolids <- concat <$> traverse (filterType "Solid") namesInModule
         return (T.pack . renderName <$> validSolids)
+
+genSolid :: FilePath -> (FilePath -> W.Solid -> IO ()) -> Text -> Text -> IO BS.ByteString
+genSolid fp action expression fileContents = do
+  tempFile <- emptySystemTempFile fp
+  withinGhcContext fileContents $ do
+    solid <- unsafeCoerce <$> compileExpr (T.unpack expression)
+    liftIO $ action tempFile solid
+    liftIO $ BS.readFile tempFile
+
+genGLB :: Text -> Text -> IO BS.ByteString
+genGLB = genSolid "solid.glb" (W.writeGLB 0.01)
+
+genSTL :: Text -> Text -> IO BS.ByteString
+genSTL = genSolid "solid.stl" (W.writeSTL 0.01)

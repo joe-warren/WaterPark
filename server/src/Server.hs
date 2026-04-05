@@ -13,16 +13,31 @@ import Control.Monad.IO.Class (liftIO)
 import Network.Wai
 import Network.Wai.Handler.Warp
 import Data.Proxy (Proxy (..))
-
+import Data.ByteString (ByteString)
 
 type NamesAPI = "names" :> ReqBody '[PlainText] Text :> Post '[JSON] [Text]
 
 names :: Server NamesAPI
 names = liftIO . Eval.listModuleNames
 
-type API = NamesAPI 
+type SolidAPI =  Capture "expr" Text :> ReqBody '[PlainText] Text :> Post '[OctetStream] ByteString
 
-server = names
+type GlbAPI = "glb" :> SolidAPI
+
+glb :: Server GlbAPI
+glb = (liftIO .) . Eval.genGLB
+
+
+type StlAPI = "stl" :> SolidAPI
+
+stl :: Server StlAPI
+stl = (liftIO .) . Eval.genSTL
+
+type GenerateAPI = "generate" :> (GlbAPI :<|> StlAPI)
+
+type API = NamesAPI :<|> GenerateAPI
+
+server = names :<|> glb :<|> stl
 
 runServer :: IO ()
 runServer = do
